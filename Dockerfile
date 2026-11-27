@@ -1,4 +1,5 @@
-FROM ubuntu:24.04
+ARG ubuntu_version=24.04
+FROM ubuntu:${ubuntu_version}
 
 ARG nginx_version=1.31.10
 ARG vts_version=0.2.7
