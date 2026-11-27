@@ -1,7 +1,7 @@
 FROM ubuntu:24.04
 
-ARG nginx_version=1.23.2
-ARG vts_version=0.2.1
+ARG nginx_version=1.31.10
+ARG vts_version=0.2.7
 
 ENV DEBIAN_FRONTEND=noninteractive
 
