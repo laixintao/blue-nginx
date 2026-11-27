@@ -1,18 +1,22 @@
-VERSION=0.2.0
-PLATFORM=linux/amd64
+NGINX_VERSION ?= 1.31.10
+PLATFORM ?= linux/amd64
+IMAGE = laixintao/blue-nginx
 
-build-image:
-	docker build --platform $(PLATFORM) -t laixintao/blue-nginx:$(VERSION)-ubuntu-24.04 .
+# Usage: make build-ubuntu-24.04 / make build-ubuntu-20.04
+# Image: $(IMAGE):<nginx_version>-ubuntu-<ubuntu_version>
+# Binary: bin/nginx-<nginx_version>-ubuntu-<ubuntu_version>
 
-build: build-image
-	mkdir -p bin
-	docker run --rm --platform $(PLATFORM) -v $(PWD)/bin:/nginx-build/bin laixintao/blue-nginx:$(VERSION)-ubuntu-24.04
+build-image-ubuntu-%:
+	docker build --platform $(PLATFORM) \
+		--build-arg ubuntu_version=$* \
+		--build-arg nginx_version=$(NGINX_VERSION) \
+		-t $(IMAGE):$(NGINX_VERSION)-ubuntu-$* .
 
-build-image-ubuntu-20.04:
-	docker build --platform $(PLATFORM) --build-arg ubuntu_version=20.04 -t laixintao/blue-nginx:$(VERSION)-ubuntu-20.04 .
+build-ubuntu-%: build-image-ubuntu-%
+	rm -rf bin/.tmp-$* && mkdir -p bin/.tmp-$*
+	docker run --rm --platform $(PLATFORM) -v $(PWD)/bin/.tmp-$*:/nginx-build/bin $(IMAGE):$(NGINX_VERSION)-ubuntu-$*
+	mv bin/.tmp-$*/nginx bin/nginx-$(NGINX_VERSION)-ubuntu-$*
+	rm -rf bin/.tmp-$*
+	@echo built bin/nginx-$(NGINX_VERSION)-ubuntu-$*
 
-build-ubuntu-20.04: build-image-ubuntu-20.04
-	mkdir -p bin-ubuntu-20.04
-	docker run --rm --platform $(PLATFORM) -v $(PWD)/bin-ubuntu-20.04:/nginx-build/bin laixintao/blue-nginx:$(VERSION)-ubuntu-20.04
-
-.PHONY: build build-image build-ubuntu-20.04 build-image-ubuntu-20.04
+.PHONY: build-image-ubuntu-% build-ubuntu-%

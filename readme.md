@@ -7,7 +7,7 @@ Added modules:
 ## Usage
 
 ```shell
-$ make build
+$ make build-ubuntu-24.04   # or build-ubuntu-20.04
 ```
 
-Then use the binary inside `bin/`
+Then use the binary inside `bin/`, named `nginx-<nginx_version>-ubuntu-<ubuntu_version>`.
